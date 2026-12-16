@@ -21,14 +21,23 @@ This repository is a guided path through those three ideas. It starts with a sin
 The course is written to be read in order. Each notebook adds exactly one new idea to the previous one.
 
 ```mermaid
-flowchart LR
-    A["<b>Quick tour</b><br/>1_core_examples"] --> B["<b>Tasks</b><br/>Ray_Core_1<br/><i>+ ex_01</i>"]
-    B --> C["<b>Objects</b><br/>Ray_Core_2<br/><i>+ ex_02</i>"]
-    C --> D["<b>Actors I</b><br/>Ray_Core_3<br/><i>+ ex_03</i>"]
-    D --> E["<b>Actors II</b><br/>Ray_Core_4<br/><i>+ ex_04</i>"]
-    E --> F["<b>Patterns</b><br/>Ray_Core_5"]
-    F --> G["<b>Internals</b><br/>2_task_lifecycle"]
-    G --> H["<b>Compiled DAGs</b><br/>Ray_Core_6"]
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
+flowchart TB
+    subgraph p1["Part I · The primitives"]
+        direction LR
+        A["<b>Quick tour</b><br/>1_core_examples"] --> B["<b>Tasks</b><br/>Ray_Core_1<br/><i>+ ex_01</i>"]
+        B --> C["<b>Objects</b><br/>Ray_Core_2<br/><i>+ ex_02</i>"]
+        C --> D["<b>Actors I</b><br/>Ray_Core_3<br/><i>+ ex_03</i>"]
+        D --> E["<b>Actors II</b><br/>Ray_Core_4<br/><i>+ ex_04</i>"]
+    end
+
+    subgraph p2["Parts II–IV · Going deeper"]
+        direction LR
+        F["<b>Patterns</b><br/>Ray_Core_5"] --> G["<b>Internals</b><br/>2_task_lifecycle"]
+        G --> H["<b>Compiled DAGs</b><br/>Ray_Core_6"]
+    end
+
+    p1 --> p2
 
     classDef core fill:#F5F0E8,stroke:#C96442,stroke-width:2px,color:#1F1E1D
     classDef deep fill:#E8EEF5,stroke:#3B5B8C,stroke-width:2px,color:#1F1E1D
@@ -69,17 +78,20 @@ ray.get(ref)             # 9, and blocks until it's ready
 Because refs can be passed as arguments to other tasks, you can build a *task graph* without ever saying "run this, then that." Ray works out the dependencies from the data itself:
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 flowchart LR
-    s2["square.remote(2)"] --> m["mult.remote(·,·)"]
-    s4["square.remote(4)"] --> a["add.remote(·,·)"]
-    s5["square.remote(5)"] --> a
+    drv(["your code"]) --> s2["square.remote(2)"] & s4["square.remote(4)"] & s5["square.remote(5)"]
+    s2 --> m["mult.remote(·,·)"]
+    s4 --> a["add.remote(·,·)"]
+    s5 --> a
+    s2 ~~~ a
     a --> m
     m --> r(["ray.get → 164"])
 
     classDef task fill:#F5F0E8,stroke:#C96442,stroke-width:2px,color:#1F1E1D
     classDef out fill:#1F1E1D,stroke:#1F1E1D,color:#FFFFFF
     class s2,s4,s5,a,m task
-    class r out
+    class r,drv out
 ```
 
 The three `square` calls run in parallel. `add` starts as soon as its two inputs exist, and `mult` waits only for what it needs.
@@ -89,6 +101,7 @@ The three `square` calls run in parallel. `add` starts as soon as its two inputs
 Each node runs a shared-memory **object store**. `ray.put(x)` places a value there once, and any task on any node can then read it through its ref. Exactly *how* you pass a ref decides what the task receives:
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 flowchart TB
     subgraph driver["Your driver"]
         put["ref = ray.put(big_list)"]
@@ -114,12 +127,13 @@ This sounds like a detail until you pass a 200 MB model to a thousand tasks. Tha
 A task forgets everything when it returns. An **actor** is a class turned into its own long-lived process. Its methods run one at a time, in order, against its private state. Actor handles can be passed around like any other value, which opens up a useful set of patterns:
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 flowchart TB
     progress ~~~ tree ~~~ pool
 
     subgraph progress["Pattern 1 · Shared progress tracker (Ray_Core_3)"]
         direction LR
-        T1["sampling_task 1"] -- report_progress --> P[("ProgressPIActor")]
+        T1["sampling_task 1"] -- report_progress --> P("ProgressPIActor")
         T2["sampling_task 2"] -- report_progress --> P
         T3["sampling_task N"] -- report_progress --> P
         D1["driver"] -- get_progress --> P
@@ -127,17 +141,17 @@ flowchart TB
 
     subgraph tree["Pattern 2 · Tree of actors (Ray_Core_4)"]
         direction TB
-        S[("Supervisor")] --> W1[("RFRActor<br/>random forest")]
-        S --> W2[("DTActor<br/>decision tree")]
-        S --> W3[("XGBoostActor")]
+        S("Supervisor") --> W1("RFRActor<br/>random forest")
+        S --> W2("DTActor<br/>decision tree")
+        S --> W3("XGBoostActor")
     end
 
-    subgraph pool["Pattern 3 · ActorPool (Ray_Core_4)"]
+    subgraph pool["Pattern 3 · ActorPool of 6 actors, 3 shown (Ray_Core_4)"]
         direction LR
         Q["12 parquet shards"] --> AP{{"ActorPool"}}
-        AP --> B1[("NYCBatchPredictor")]
-        AP --> B2[("NYCBatchPredictor")]
-        AP --> B3[("… ×6")]
+        AP --> B1("NYCBatchPredictor")
+        AP --> B2("NYCBatchPredictor")
+        AP --> B3("NYCBatchPredictor")
     end
 
     classDef actor fill:#E8EEF5,stroke:#3B5B8C,stroke-width:2px,color:#1F1E1D
@@ -162,6 +176,7 @@ Ray makes parallelism easy to write and just as easy to undo by accident. `Ray_C
 `ray.get` blocks. Call it inside a list comprehension and each task waits for the previous one to finish, so you've rebuilt a serial program with extra network hops.
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 gantt
     title 4 tasks of 0.5 s each
     dateFormat  ss.SSS
@@ -169,10 +184,10 @@ gantt
     tickInterval 500millisecond
 
     section ray.get in a loop
-    task 0 :a0, 00.000, 0.5s
-    task 1 :a1, after a0, 0.5s
-    task 2 :a2, after a1, 0.5s
-    task 3 :a3, after a2, 0.5s
+    task 0 :crit, a0, 00.000, 0.5s
+    task 1 :crit, a1, after a0, 0.5s
+    task 2 :crit, a2, after a1, 0.5s
+    task 3 :crit, a3, after a2, 0.5s
 
     section one ray.get
     task 0 :b0, 00.000, 0.5s
@@ -212,6 +227,7 @@ Passing a large NumPy array to ten tasks *by value* serializes it ten times. Pas
 `2_task_lifecycle_deep_dive` opens the hood. First, the cast of characters:
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 flowchart TB
     subgraph head["Head node"]
         direction LR
@@ -219,7 +235,7 @@ flowchart TB
         GCS[("<b>GCS</b><br/>Global Control Service<br/><i>metadata · resource view</i>")]
         AS["Autoscaler"]
         DB["Dashboard"]
-        DRV ~~~ GCS
+        DRV -- "jobs, actors" --> GCS
         GCS <--> AS
         GCS --- DB
     end
@@ -227,7 +243,7 @@ flowchart TB
     subgraph w1["Worker node A"]
         direction TB
         R1["<b>Raylet</b><br/><i>scheduler + worker pool</i>"]
-        WA["worker · worker · worker"]
+        WA["worker processes"]
         OS1[("<b>Object store</b><br/>shared memory")]
         R1 --> WA --> OS1
     end
@@ -235,7 +251,7 @@ flowchart TB
     subgraph w2["Worker node B"]
         direction TB
         R2["<b>Raylet</b><br/><i>scheduler + worker pool</i>"]
-        WB["worker · worker · worker"]
+        WB["worker processes"]
         OS2[("<b>Object store</b><br/>shared memory")]
         R2 --> WB --> OS2
     end
@@ -263,6 +279,7 @@ Every node runs a **raylet**, which handles local scheduling and manages a pool 
 ### The life of a task
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 sequenceDiagram
     autonumber
     participant O as Owner worker<br/>(caller)
@@ -299,6 +316,7 @@ Two design choices explain most of Ray's performance:
 ### Choosing where work runs
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 flowchart TD
     Q{"What do you need?"}
     Q -->|"Nothing special"| DEF["<b>DEFAULT</b><br/>Pack nodes until they're<br/>busy, then spread the load"]
@@ -323,15 +341,16 @@ The classic Ray path is general-purpose: each call goes through scheduling, seri
 `Ray_Core_6` introduces **accelerated DAGs**. You describe the pipeline once with `.bind()`, compile it, and Ray sets up fixed channels between the actors. GPU tensors can even go device to device over NCCL.
 
 ```mermaid
+%%{init: {"theme": "base", "fontFamily": "Helvetica, Arial, sans-serif", "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "primaryColor": "#F5F0E8", "primaryBorderColor": "#C96442", "primaryTextColor": "#1F1E1D", "secondaryColor": "#E8EEF5", "tertiaryColor": "#FAF9F5", "lineColor": "#8A8880", "clusterBkg": "#FAF9F5", "clusterBorder": "#D1CFC5", "edgeLabelBackground": "#FFFFFF", "actorBkg": "#E8EEF5", "actorBorder": "#3B5B8C", "actorTextColor": "#1F1E1D", "actorLineColor": "#8A8880", "signalColor": "#5E5D59", "signalTextColor": "#1F1E1D", "labelBoxBkgColor": "#F5F0E8", "labelBoxBorderColor": "#C96442", "labelTextColor": "#1F1E1D", "loopTextColor": "#1F1E1D", "noteBkgColor": "#FBF1E6", "noteBorderColor": "#C96442", "noteTextColor": "#1F1E1D", "sequenceNumberColor": "#FFFFFF", "taskBkgColor": "#E8EEF5", "taskBorderColor": "#3B5B8C", "taskTextColor": "#1F1E1D", "taskTextDarkColor": "#1F1E1D", "taskTextOutsideColor": "#1F1E1D", "critBkgColor": "#F5F0E8", "critBorderColor": "#C96442", "sectionBkgColor": "#FAF9F5", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#FAF9F5", "gridColor": "#D1CFC5", "titleColor": "#1F1E1D", "todayLineColor": "transparent"}}}%%
 flowchart TB
     subgraph classic["Classic: dag.execute()"]
         direction LR
-        i1(["input"]) --> s1["schedule"] --> a1[("Actor A")] --> o1[("object store")] --> s2["schedule"] --> b1[("Actor B")] --> r1(["result"])
+        i1(["input"]) --> s1["schedule"] --> a1("Actor A") --> o1[("object store")] --> s2["schedule"] --> b1("Actor B") --> r1(["result"])
     end
 
     subgraph compiled["Compiled: dag.experimental_compile()"]
         direction LR
-        i2(["input"]) == "pre-allocated channel" ==> a2[("Actor A")] == "channel / NCCL" ==> b2[("Actor B")] ==> r2(["result"])
+        i2(["input"]) == "pre-allocated channel" ==> a2("Actor A") == "channel / NCCL" ==> b2("Actor B") ==> r2(["result"])
     end
 
     classic ~~~ compiled
