@@ -372,6 +372,8 @@ ray.get(adag.execute("hello"))
 adag.teardown()
 ```
 
+On the test laptop, each `execute()` of the two-actor echo pipeline took **about 0.5–0.7 ms** through the classic path and **about 0.1 ms** once compiled. That's roughly a 5× cut in per-call overhead, even for a trivial pipeline on one machine.
+
 > **A note on versions:** "aDAG" and `experimental_compile` were experimental in Ray 2.36. Newer releases develop the same idea as *Ray Compiled Graphs*, so expect API differences.
 
 ---
@@ -379,18 +381,28 @@ adag.teardown()
 ## Running the notebooks
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install "ray[default]" torch torchvision numpy pandas pyarrow \
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install "ray[default]==2.36.0" torch torchvision numpy pandas pyarrow \
             scikit-learn xgboost pillow matplotlib requests tqdm jupyterlab
 jupyter lab
 ```
+
+**Tested setup (December 2026):** Python 3.12 on an 18-core Apple silicon Mac, with Ray 2.36.0 (the version the course was recorded on), torch 2.16, NumPy 2.5, pandas 3.1, scikit-learn 1.10 and XGBoost 3.4. Every Ray Core notebook and all four exercise solutions ran from top to bottom with no errors. The one exception is the GPU section of `Ray_Core_6`, described below.
+
+| Notebook | Runtime on the test machine |
+|---|---|
+| `Ray_Core_1_Remote_Functions` | ~4.5 min (mostly the serial baselines) |
+| `Ray_Core_5_Best_Practices` | ~40 s |
+| Everything else | under 30 s each |
 
 A few practical notes:
 
 - Everything runs on a laptop. `ray.init()` starts a single-node local cluster, and the dashboard link it prints is worth opening.
 - `Ray_Core_1` downloads its images into `task_images/`, which is git-ignored. Sample images also ship in `data/`.
 - The batch-inference examples read public NYC taxi parquet files from S3 (`s3://anonymous@air-example-data/...`), so they need network access.
-- `Ray_Core_6`'s GPU section needs two GPUs. The LLM course assumes an Anyscale workspace.
+- **`Ray_Core_6`'s GPU section (Bonus #2) needs two CUDA GPUs.** On a machine without them it doesn't error: the `num_gpus=1` actors can never be scheduled, so the cell **hangs forever**. Stop there, or interrupt the kernel. Everything before it runs fine on a CPU.
+- If you're tempted to upgrade Ray: `experimental_compile` and the aDAG API changed after 2.36, so `Ray_Core_6` is the notebook most likely to break on a newer version.
+- The LLM course assumes an Anyscale workspace and wasn't tested.
 - Notebook outputs are stripped in this repo. Clear them again before committing (for example with `nbstripout`).
 
 ## Repository layout
