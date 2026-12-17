@@ -400,7 +400,7 @@ A few practical notes:
 - Everything runs on a laptop. `ray.init()` starts a single-node local cluster, and the dashboard link it prints is worth opening.
 - `Ray_Core_1` downloads its images into `task_images/`, which is git-ignored. Sample images also ship in `data/`.
 - The batch-inference examples read public NYC taxi parquet files from S3 (`s3://anonymous@air-example-data/...`), so they need network access.
-- **`Ray_Core_6`'s GPU section (Bonus #2) needs two CUDA GPUs.** On a machine without them it doesn't error: the `num_gpus=1` actors can never be scheduled, so the cell **hangs forever**. Stop there, or interrupt the kernel. Everything before it runs fine on a CPU.
+- **`Ray_Core_6`'s GPU section (Bonus #2) needs two CUDA GPUs.** Its `num_gpus=1` actors can never be scheduled without them, so the notebook checks first and stops with a clear error instead of hanging. Everything before it runs fine on a CPU.
 - If you're tempted to upgrade Ray: `experimental_compile` and the aDAG API changed after 2.36, so `Ray_Core_6` is the notebook most likely to break on a newer version.
 - The LLM course assumes an Anyscale workspace and wasn't tested.
 - Notebook outputs are stripped in this repo. Clear them again before committing (for example with `nbstripout`).
